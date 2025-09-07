@@ -1,0 +1,30 @@
+{
+  "name": "resume-builder-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Resume Builder application",
+  "main": "servers.js",
+  "scripts": {
+    "start": "node servers.js",
+    "dev": "nodemon servers.js",
+    "build": "echo 'No build step required for Express.js'"
+  },
+  "keywords": ["resume", "builder", "api", "express", "mongodb"],
+  "author": "Resume Builder Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.6",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.11.0",
+    "nodemon": "^3.1.7",
+    "validator": "^13.12.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

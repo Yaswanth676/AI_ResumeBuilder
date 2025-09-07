@@ -1,36 +1,97 @@
-import React, { useEffect, useState } from 'react'
-import Addresume from './components/Addresume'
-import { useUser } from '@clerk/clerk-react'
-import ResumeCard from './components/ResumeCard'
-import Header from '@/components/ui/custom/header'
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import Addresume from './components/Addresume';
+import ResumeCard from './components/ResumeCard';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
+import { Plus, FileText, Calendar, Edit3 } from 'lucide-react';
+
 const Dashboard = () => {
-  const {user}=useUser();
-  const [resumelist,setResumelist]=useState([]);
+  const { user, token } = useAuth();
+  const [resumelist, setResumelist] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-      getresumes();
-  }, [])
-  const getresumes=async()=>{
-     const res=await fetch(import.meta.env.VITE_SERVER_URL+`resumelist?email=${user.primaryEmailAddress?.emailAddress}`);
-     const data=await res.json();
-     console.log(data);
-     setResumelist(data);
-  }
-  
-  return (
-    <>
-        {/* <Header/> */}
-        <div className='p-10 md:px-20 lg:px-32 flex flex-col items-center md:block'>
-           <h2 className='font-bold text-3xl'>My Resume</h2>
-           <p>Start Creating AI resume to your next Job role</p>
-            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mdl:grid-cols-4  gap-y-2 gap-x-10 '>
-              <Addresume/>
-               {resumelist.length>0&&resumelist.map((resume,index)=>(
-                 <ResumeCard resume={resume} key={index} />
-               ))}
-            </div>
+    getresumes();
+  }, []);
+
+  const getresumes = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${import.meta.env.VITE_SERVER_URL}resume`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        setResumelist(data.resumes);
+      } else {
+        console.error('Failed to fetch resumes:', data.error);
+      }
+    } catch (error) {
+      console.error('Error fetching resumes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResumeCreated = () => {
+    getresumes(); // Refresh the list
+  };
+
+  const handleResumeDeleted = () => {
+    getresumes(); // Refresh the list
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading your resumes...</p>
         </div>
-    </>
-  )
-}
+      </div>
+    );
+  }
+
+  return (
+    <ProtectedRoute>
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              Welcome back, {user?.name}!
+            </h1>
+            <p className="text-gray-600">
+              Manage and create your professional resumes
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <Addresume onResumeCreated={handleResumeCreated} />
+            
+            {resumelist.length > 0 ? (
+              resumelist.map((resume) => (
+                <ResumeCard 
+                  resume={resume} 
+                  key={resume.id}
+                  onResumeDeleted={handleResumeDeleted}
+                />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-12">
+                <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No resumes yet</h3>
+                <p className="text-gray-500">Create your first resume to get started</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </ProtectedRoute>
+  );
+};
 
 export default Dashboard
